@@ -12,7 +12,7 @@ import {
 } from 'react-native'
 import { useTheme } from '../constants'
 
-const LoginScreen = ({ onVerified }) => {
+const LoginScreen = ({ navigation }) => {
   const { colors } = useTheme()
   const [mobile, setMobile] = useState('')
   const [otp, setOtp] = useState('')
@@ -32,11 +32,12 @@ const LoginScreen = ({ onVerified }) => {
   }
 
   const handleVerify = () => {
-    if (otp.length !== 6) {
-      Alert.alert('Invalid OTP', 'Enter the 6-digit OTP sent to your phone.')
+    const normalizedOtp = otp.replace(/\D/g, '')
+    if (normalizedOtp.length < 4) {
+      Alert.alert('Invalid OTP', 'Enter the OTP sent to your phone.')
       return
     }
-    onVerified?.()
+    navigation.replace('Main')
   }
 
   return (
@@ -89,7 +90,7 @@ const LoginScreen = ({ onVerified }) => {
               placeholder="Enter 6-digit OTP"
               placeholderTextColor={colors.muted}
               value={otp}
-              onChangeText={setOtp}
+              onChangeText={(value) => setOtp(value.replace(/\D/g, ''))}
               keyboardType="number-pad"
               maxLength={6}
               style={[styles.input, { borderColor: colors.border, color: colors.text }]}

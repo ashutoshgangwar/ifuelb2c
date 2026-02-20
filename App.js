@@ -1,20 +1,11 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { NavigationContainer } from '@react-navigation/native'
-import BottomTabs from './src/navigation/BottomTabs'
-import LoginScreen from './src/screens/LoginScreen'
+import MainNavigator from './src/navigation/MainNavigator'
 
-const App = () => {
-  const [isVerified, setIsVerified] = useState(false)
-
-  return (
-    <NavigationContainer>
-      {isVerified ? (
-        <BottomTabs />
-      ) : (
-        <LoginScreen onVerified={() => setIsVerified(true)} />
-      )}
-    </NavigationContainer>
-  )
-}
+const App = () => (
+  <NavigationContainer>
+    <MainNavigator />
+  </NavigationContainer>
+)
 
 export default App
