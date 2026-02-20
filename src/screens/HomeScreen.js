@@ -7,14 +7,15 @@ import {
   StyleSheet,
   FlatList,
   Linking,
-  PermissionsAndroid,
   Platform,
   ScrollView,
   Image,
 } from 'react-native'
 import { useTheme } from '../constants'
 import pumps from '../data/pumps'
-import Geolocation from '@react-native-community/geolocation'
+import { useLocationManager } from '../Hooks/LocationManager'
+import { GOOGLE_MAPS_API_KEY } from '../constants/google'
+
 
 const openMaps = (latitude, longitude, label) => {
   const encodedLabel = encodeURIComponent(label)
@@ -34,54 +35,57 @@ const HomeScreen = () => {
   const [flatNumber, setFlatNumber] = useState('')
   const [city, setCity] = useState('')
   const [zipCode, setZipCode] = useState('')
-  const [currentLocation, setCurrentLocation] = useState(null)
-  const [locationStatus, setLocationStatus] = useState('')
+  const [geocodeStatus, setGeocodeStatus] = useState('')
   const [fuelType, setFuelType] = useState('Petrol')
   const [quantity, setQuantity] = useState('10')
   const [deliveryTime, setDeliveryTime] = useState('Today, 6:00 PM')
+  const { location: currentLocation, status: locationStatus, fetchLocation } =
+    useLocationManager()
 
   const styles = getStyles(colors)
 
-  const requestLocationPermission = async () => {
-    if (Platform.OS === 'ios') {
-      const status = await Geolocation.requestAuthorization('whenInUse')
-      return status === 'granted'
+  const reverseGeocode = async (latitude, longitude) => {
+    if (!GOOGLE_MAPS_API_KEY) {
+      setGeocodeStatus('Google Maps API key missing.')
+      return
     }
 
-    const result = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-    )
-    return result === PermissionsAndroid.RESULTS.GRANTED
-  }
-
-  const handleFetchLocation = async () => {
-    setLocationStatus('Fetching current location...')
+    setGeocodeStatus('Resolving address...')
     try {
-      const hasPermission = await requestLocationPermission()
-      if (!hasPermission) {
-        setLocationStatus('Location permission denied.')
+      const response = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_MAPS_API_KEY}`,
+      )
+      const data = await response.json()
+      if (data.status !== 'OK' || !data.results?.length) {
+        setGeocodeStatus('Unable to resolve address.')
         return
       }
 
-      Geolocation.getCurrentPosition(
-        position => {
-          const { latitude, longitude } = position.coords
-          setCurrentLocation({ latitude, longitude })
-          setLocationStatus('')
-        },
-        error => {
-          setLocationStatus(error.message || 'Unable to fetch location.')
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 15000,
-          maximumAge: 10000,
-        },
+      const result = data.results[0]
+      const components = result.address_components || []
+      const cityComponent = components.find(component =>
+        component.types.includes('locality'),
       )
+      const postalComponent = components.find(component =>
+        component.types.includes('postal_code'),
+      )
+
+      setAddress(result.formatted_address || '')
+      if (cityComponent?.long_name) setCity(cityComponent.long_name)
+      if (postalComponent?.long_name) setZipCode(postalComponent.long_name)
+      setGeocodeStatus('')
     } catch (error) {
-      setLocationStatus('Unable to request location permission.')
+      setGeocodeStatus(error?.message || 'Unable to resolve address.')
     }
   }
+
+  const handleFetchLocation = async () => {
+    const coords = await fetchLocation()
+    if (coords?.latitude && coords?.longitude) {
+      reverseGeocode(coords.latitude, coords.longitude)
+    }
+  }
+
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
@@ -107,8 +111,10 @@ const HomeScreen = () => {
         ) : (
           <Text style={styles.locationValue}>Location not set</Text>
         )}
-        {locationStatus.length > 0 && (
-          <Text style={styles.locationStatus}>{locationStatus}</Text>
+        {(locationStatus.length > 0 || geocodeStatus.length > 0) && (
+          <Text style={styles.locationStatus}>
+            {locationStatus || geocodeStatus}
+          </Text>
         )}
         <TouchableOpacity style={styles.outlineButton} onPress={handleFetchLocation}>
           <Text style={styles.outlineButtonText}>Use Current Location</Text>
