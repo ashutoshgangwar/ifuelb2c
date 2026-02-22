@@ -12,11 +12,13 @@ import {
 } from 'react-native';
 
 import {getStyles} from './HomeScreen.styles';
+import { moderateScale } from 'react-native-size-matters'
 import pumps from '../../data/pumps';
 import {useLocationManager} from '../../Hooks/LocationManager';
 import {GOOGLE_MAPS_API_KEY} from '../../constants/google';
 import StatusBar from '../../component/StatusBar';
 import {useTheme} from '../../constants';
+import Gps_Icon from '../../assets/svg-icon/gps-icon.svg'
 
 const openMaps = (latitude, longitude, label) => {
   const encodedLabel = encodeURIComponent(label);
@@ -138,7 +140,7 @@ const HomeScreen = () => {
         <TouchableOpacity
           style={styles.locationBarButton}
           onPress={handleFetchLocation}>
-          <Text style={styles.locationBarButtonText}>Use GPS</Text>
+            <Gps_Icon width={moderateScale(26)} height={moderateScale(26)} />
         </TouchableOpacity>
       </View>
 
