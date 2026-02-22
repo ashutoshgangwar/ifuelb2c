@@ -4,17 +4,20 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
   FlatList,
   Linking,
   Platform,
   ScrollView,
   Image,
 } from 'react-native'
-import { useTheme } from '../constants'
-import pumps from '../data/pumps'
-import { useLocationManager } from '../Hooks/LocationManager'
-import { GOOGLE_MAPS_API_KEY } from '../constants/google'
+
+import { getStyles } from './HomeScreen.styles'
+import pumps from '../../data/pumps'
+import { useLocationManager } from '../../Hooks/LocationManager'
+import { GOOGLE_MAPS_API_KEY } from '../../constants/google'
+import StatusBar from '../../component/StatusBar'
+import { useTheme } from '../../constants'
+
 
 
 const openMaps = (latitude, longitude, label) => {
@@ -89,9 +92,14 @@ const HomeScreen = () => {
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
+       <StatusBar
+          backgroundColor={colors.primary}
+          barStyle="dark-content"
+          translucent={false}
+        />
       <View style={styles.header}>
         <Image
-          source={require('../assets/img/iFuel-Logo.webp')}
+          source={require('../../assets/img/iFuel-Logo.webp')}
           style={styles.logo}
           resizeMode="contain"
         />
@@ -222,126 +230,5 @@ const HomeScreen = () => {
     </ScrollView>
   )
 }
-
-const getStyles = colors =>
-  StyleSheet.create({
-    screen: {
-      flexGrow: 1,
-      backgroundColor: colors.primary,
-      padding: 20,
-      gap: 16,
-    },
-    header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-    },
-    logo: {
-      width: 56,
-      height: 40,
-    },
-    headerTitle: {
-      fontSize: 22,
-      fontWeight: '700',
-      color: colors.white,
-    },
-    headerSubtitle: {
-      fontSize: 13,
-      color: colors.white,
-      opacity: 0.9,
-      marginTop: 2,
-    },
-    card: {
-      backgroundColor: colors.surface,
-      padding: 16,
-      borderRadius: 16,
-      gap: 12,
-      shadowColor: '#0f172a',
-      shadowOpacity: 0.12,
-      shadowRadius: 12,
-      shadowOffset: { width: 0, height: 4 },
-      elevation: 2,
-    },
-    cardTitle: {
-      fontSize: 18,
-      fontWeight: '600',
-      color: colors.text,
-    },
-    helperText: {
-      fontSize: 12,
-      color: colors.muted,
-    },
-    locationValue: {
-      fontSize: 14,
-      fontWeight: '600',
-      color: colors.text,
-    },
-    locationStatus: {
-      fontSize: 12,
-      color: colors.muted,
-    },
-    label: {
-      fontSize: 12,
-      fontWeight: '700',
-      color: colors.muted,
-      textTransform: 'uppercase',
-    },
-    input: {
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 10,
-      padding: 12,
-      fontSize: 14,
-      color: colors.text,
-      backgroundColor: colors.white,
-    },
-    row: {
-      flexDirection: 'row',
-      gap: 12,
-    },
-    flexItem: {
-      flex: 1,
-    },
-    primaryButton: {
-      backgroundColor: colors.primary,
-      paddingVertical: 12,
-      borderRadius: 12,
-      alignItems: 'center',
-    },
-    primaryButtonText: {
-      color: colors.white,
-      fontWeight: '700',
-      fontSize: 15,
-    },
-    outlineButton: {
-      borderWidth: 1,
-      borderColor: colors.primary,
-      borderRadius: 10,
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-    },
-    outlineButtonText: {
-      color: colors.primary,
-      fontWeight: '700',
-    },
-    listItem: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      paddingVertical: 10,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
-    },
-    listTitle: {
-      fontSize: 15,
-      fontWeight: '600',
-      color: colors.text,
-    },
-    listSubtitle: {
-      fontSize: 13,
-      color: colors.muted,
-      marginTop: 4,
-    },
-  })
 
 export default HomeScreen

@@ -1,8 +1,10 @@
 import React from 'react'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import HomeScreen from '../screens/HomeScreen'
-import TransactionsScreen from '../screens/TransactionsScreen'
-import ProfileScreen from '../screens/ProfileScreen'
+
+
+import HomeScreen from '../screens/HomeScreen/HomeScreen'
+import TransactionsScreen from '../screens/TransactionsScreen/TransactionsScreen'
+import ProfileScreen from '../screens/ProfileScreen/ProfileScreen'
 import { useTheme } from '../constants'
 
 const Tab = createBottomTabNavigator()

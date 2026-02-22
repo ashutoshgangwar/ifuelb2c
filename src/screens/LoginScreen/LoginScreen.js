@@ -4,13 +4,15 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
   Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native'
-import { useTheme } from '../constants'
+import { useTheme } from '../../constants'
+
+import { styles } from './LoginScreen.styles'
+import StatusBar from '../../component/StatusBar'
 
 const LoginScreen = ({ navigation }) => {
   const { colors } = useTheme()
@@ -45,9 +47,14 @@ const LoginScreen = ({ navigation }) => {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={[styles.screen, { backgroundColor: colors.primary }]}
     >
+       <StatusBar
+          backgroundColor={colors.primary}
+          barStyle="dark-content"
+          translucent={false}
+        />
       <View style={styles.logoWrap}>
         <Image
-          source={require('../assets/img/iFuel-Logo.webp')}
+          source={require('../../assets/img/iFuel-Logo.webp')}
           style={styles.logo}
           resizeMode="contain"
         />
@@ -110,69 +117,5 @@ const LoginScreen = ({ navigation }) => {
     </KeyboardAvoidingView>
   )
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: 20,
-  },
-  logoWrap: {
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  logo: {
-    width: 140,
-    height: 80,
-  },
-  brand: {
-    fontSize: 24,
-    fontWeight: '700',
-    marginTop: 12,
-  },
-  card: {
-    padding: 20,
-    borderRadius: 18,
-    gap: 16,
-    shadowColor: '#0f172a',
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-  },
-  subtitle: {
-    fontSize: 14,
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-  },
-  input: {
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-    fontSize: 14,
-  },
-  primaryButton: {
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  primaryButtonText: {
-    fontWeight: '700',
-    fontSize: 15,
-  },
-  linkButton: {
-    alignItems: 'center',
-  },
-  linkText: {
-    fontWeight: '600',
-  },
-})
 
 export default LoginScreen
