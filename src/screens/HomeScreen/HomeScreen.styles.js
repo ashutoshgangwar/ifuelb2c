@@ -79,9 +79,15 @@ export const getStyles = colors =>
     headerBadge: {
       backgroundColor: colors.white,
       paddingHorizontal: scale(10),
-      paddingVertical: verticalScale(6),
+      paddingVertical: verticalScale(10),
       borderRadius: moderateScale(12),
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: scale(6),
       marginLeft: 'auto',
+    },
+    headerBadgeIcon: {
+      alignSelf: 'center',
     },
     headerBadgeText: {
       color: colors.primary,

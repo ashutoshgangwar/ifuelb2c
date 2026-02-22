@@ -18,7 +18,8 @@ import {useLocationManager} from '../../Hooks/LocationManager';
 import {GOOGLE_MAPS_API_KEY} from '../../constants/google';
 import StatusBar from '../../component/StatusBar';
 import {useTheme} from '../../constants';
-import Gps_Icon from '../../assets/svg-icon/gps-icon.svg'
+import Gps_Icon from '../../assets/svg-icon/gps-icon.svg';
+import Call_Icon from '../../assets/svg-icon/call.svg';
 
 const openMaps = (latitude, longitude, label) => {
   const encodedLabel = encodeURIComponent(label);
@@ -116,7 +117,12 @@ const HomeScreen = () => {
           resizeMode="contain"
         />
         <View style={styles.headerBadge}>
-          <Text style={styles.headerBadgeText}>24/7</Text>
+          <Call_Icon
+            width={moderateScale(16)}
+            height={moderateScale(16)}
+            style={styles.headerBadgeIcon}
+          />
+          <Text style={styles.headerBadgeText}>Support</Text>
         </View>
       </View>
       <View style={styles.locationBar}>
