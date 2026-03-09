@@ -17,9 +17,11 @@ import pumps from '../../data/pumps';
 import {useLocationManager} from '../../Hooks/LocationManager';
 import {GOOGLE_MAPS_API_KEY} from '../../constants/google';
 import StatusBar from '../../component/StatusBar';
+import AddVehicleModal from '../../component/AddVehicleModal';
 import {useTheme} from '../../constants';
 import Gps_Icon from '../../assets/svg-icon/gps-icon.svg';
 import Call_Icon from '../../assets/svg-icon/call.svg';
+import Profile_Icon from '../../assets/svg-icon/profile.svg';
 
 const openMaps = (latitude, longitude, label) => {
   const encodedLabel = encodeURIComponent(label);
@@ -44,6 +46,8 @@ const HomeScreen = () => {
   const [fuelType, setFuelType] = useState('Petrol');
   const [quantity, setQuantity] = useState('10');
   const [deliveryTime, setDeliveryTime] = useState('Today, 6:00 PM');
+  const [isAddVehicleModalVisible, setIsAddVehicleModalVisible] = useState(false);
+  const [vehicleInfo, setVehicleInfo] = useState(null);
   const {
     location: currentLocation,
     status: locationStatus,
@@ -94,9 +98,25 @@ const HomeScreen = () => {
     }
   };
 
-  const quickActions = [
-    {key: 'track', title: 'Track Order', subtitle: 'Live status'},
-    {key: 'support', title: 'Support', subtitle: 'Help & chat'},
+  const partnerAds = [
+    {
+      key: 'indianoil',
+      title: 'Indian Oil',
+      subtitle: 'Official partner',
+      image: require('../../assets/img/indianoil.png'),
+    },
+    {
+      key: 'hp',
+      title: 'HP',
+      subtitle: 'Trusted partner',
+      image: require('../../assets/img/hp.png'),
+    },
+    {
+      key: 'bpcl',
+      title: 'BPCL',
+      subtitle: 'Secure supply',
+      image: require('../../assets/img/bpcs.png'),
+    },
   ];
 
   const deliveryTypeOptions = ['Working Area', 'Flat', 'On Road'];
@@ -111,20 +131,21 @@ const HomeScreen = () => {
         translucent={false}
       />
         <View style={styles.header}>
-        <Image
-          source={require('../../assets/img/iFuel-Logo.webp')}
-          style={styles.logo}
-          resizeMode="contain"
-        />
-        <View style={styles.headerBadge}>
-          <Call_Icon
-            width={moderateScale(16)}
-            height={moderateScale(16)}
-            style={styles.headerBadgeIcon}
-          />
-          <Text style={styles.headerBadgeText}>Support</Text>
+          <View style={styles.headerLeft}>
+            <Image
+              source={require('../../assets/img/iFuel-Logo.webp')}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
+          <View style={styles.headerRight}>
+            <TouchableOpacity
+              style={styles.headerAction}
+              onPress={() => setIsAddVehicleModalVisible(true)}>
+              <Text style={styles.headerActionText}>+ Add Vehicle</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
       <View style={styles.locationBar}>
         <View style={styles.locationTextBlock}>
           <Text style={styles.locationBarLabel}>Delivery Location</Text>
@@ -151,44 +172,35 @@ const HomeScreen = () => {
       </View>
 
       <View style={styles.heroCard}>
-        <View style={styles.heroRow}>
-          <View style={styles.heroInfo}>
-            <Text style={styles.heroTitle}>Fast, safe fuel delivery</Text>
-            <Text style={styles.heroSubtitle}>Avg. arrival 30-45 mins</Text>
-            <View style={styles.heroPillRow}>
-              <View style={styles.heroPill}>
-                <Text style={styles.heroPillText}>Trusted partners</Text>
-              </View>
-              <View style={styles.heroPillMuted}>
-                <Text style={styles.heroPillMutedText}>Secure payment</Text>
-              </View>
+        <View style={styles.partnerRow}>
+          <View style={styles.partnerInfo}>
+            <View style={styles.partnerAvatar}>
+              <Profile_Icon
+                width={moderateScale(24)}
+                height={moderateScale(24)}
+                style={styles.partnerAvatarIcon}
+              />
+            </View>
+            <View style={styles.partnerTextBlock}>
+              <Text style={styles.partnerName}>Arjun Mehta</Text>
+              <Text style={styles.partnerMeta}>Delivery Partner</Text>
             </View>
           </View>
-          <View style={styles.heroMeter}>
-            <Text style={styles.heroMeterLabel}>ETA</Text>
-            <Text style={styles.heroMeterValue}>32m</Text>
-            <Text style={styles.heroMeterSub}>Nearby trucks</Text>
+          <View style={styles.partnerEtaCard}>
+            <Text style={styles.partnerEtaLabel}>ETA</Text>
+            <Text style={styles.partnerEtaValue}>18 min</Text>
           </View>
+        </View>
+        <View style={styles.partnerStatsRow}>
+          <View style={styles.ratingBadge}>
+            <Text style={styles.ratingValue}>4.8</Text>
+          </View>
+          <Text style={styles.ratingText}>Rating (245 deliveries)</Text>
         </View>
         <TouchableOpacity style={styles.primaryButton}>
-          <Text style={styles.primaryButtonText}>Schedule Delivery</Text>
+          <Text style={styles.primaryButtonText}>Track Delivery Person</Text>
         </TouchableOpacity>
       </View>
-
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Quick Actions</Text>
-        <Text style={styles.sectionCaption}>Everything you need, faster</Text>
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <View style={styles.actionRow}>
-          {quickActions.map(action => (
-            <View key={action.key} style={styles.actionCard}>
-              <Text style={styles.actionTitle}>{action.title}</Text>
-              <Text style={styles.actionSubtitle}>{action.subtitle}</Text>
-            </View>
-          ))}
-        </View>
-      </ScrollView>
 
       <View style={styles.card}>
         <View style={styles.cardHeaderRow}>
@@ -313,7 +325,25 @@ const HomeScreen = () => {
           <Text style={styles.primaryButtonText}>Confirm & Pay</Text>
         </TouchableOpacity>
       </View>
-
+    <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>Partner Offers</Text>
+        <Text style={styles.sectionCaption}>
+          Indian Oil, HP, and other partners
+        </Text>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <View style={styles.actionRow}>
+          {partnerAds.map(partner => (
+            <View key={partner.key} style={styles.actionCard}>
+              <Image
+                source={partner.image}
+                style={styles.partnerLogo}
+                resizeMode="contain"
+              />
+            </View>
+          ))}
+        </View>
+      </ScrollView>
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Nearest Petrol Pumps</Text>
         <FlatList
@@ -337,6 +367,15 @@ const HomeScreen = () => {
           )}
         />
       </View>
+      <AddVehicleModal
+        visible={isAddVehicleModalVisible}
+        colors={colors}
+        onClose={() => setIsAddVehicleModalVisible(false)}
+        onSave={data => {
+          setVehicleInfo(data);
+          setIsAddVehicleModalVisible(false);
+        }}
+      />
     </ScrollView>
   );
 };
